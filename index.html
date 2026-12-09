@@ -46,7 +46,7 @@ nav a:hover{color:var(--pink)}
 .hero .wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:center}
 .hero h1{font-size:clamp(3.4rem,9vw,6.6rem);font-weight:600}
 .hero h1 em{display:block;font-size:.42em;color:var(--pink);font-weight:500;margin-top:18px;line-height:1.2}
-.hero p{max-width:46ch;color:var(--muted);margin:24px 0 32px}
+.hero .btn:first-of-type{margin-top:24px}
 .btn{display:inline-block;padding:12px 26px;border:1px solid var(--pink);color:var(--pink);text-decoration:none;font-weight:600;border-radius:999px;margin-right:12px}
 .btn.solid{background:var(--red);border-color:var(--red);color:var(--apricot)}
 .btn:hover{background:var(--apricot);border-color:var(--apricot);color:var(--black)}
@@ -71,8 +71,16 @@ section h2{font-size:clamp(2.4rem,5vw,3.6rem);margin-bottom:12px}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
 .filters button{font:500 .92rem var(--sans);background:none;color:var(--muted);border:1px solid var(--triassic);border-radius:999px;padding:6px 16px;cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:var(--black)}
-.cards{display:grid;gap:26px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
-.card{background:var(--black);border:1px solid var(--maroon);display:flex;flex-direction:column}
+.project-carousel{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center}
+.carousel-arrow{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--pink);border-radius:50%;background:rgba(0,0,0,.9);color:var(--pink);cursor:pointer}
+.carousel-arrow[hidden]{display:none}
+.carousel-arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.carousel-arrow.previous{grid-column:1}
+.carousel-arrow.next{grid-column:3}
+.carousel-arrow:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.cards{grid-column:2;display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.card{background:var(--black);border:1px solid var(--black);display:flex;flex:0 0 min(350px,100%);flex-direction:column;scroll-snap-align:start}
 .card .band{height:70px}
 .card .body{padding:24px;display:flex;flex-direction:column;gap:12px;flex:1}
 .card h3{font-size:1.8rem}
@@ -81,6 +89,7 @@ section h2{font-size:clamp(2.4rem,5vw,3.6rem);margin-bottom:12px}
 .card .tags{display:flex;gap:6px;flex-wrap:wrap}
 .card .tags span{font-size:.82rem;background:var(--maroon);padding:2px 10px;border-radius:999px}
 .card a{margin-top:auto;font-weight:600}
+#cards:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 
 .resume-box{border:1px dashed var(--pink);padding:24px;background:var(--surface)}
 .resume-box p{color:var(--muted);margin:0 auto 22px;max-width:50ch;text-align:center}
@@ -122,7 +131,6 @@ footer{padding:36px 0;text-align:center;color:var(--muted);font-size:.9rem}
   <div class="wrap">
     <div>
       <h1>Audrey Glazier<em>Responsible data, human impact.</em></h1>
-      <p>Information Science student at CU Boulder who loves helping people through technology. I work across data, machine learning, and user experience.</p>
       <a class="btn" href="#projects">See my projects</a><a class="btn" href="#connect">Say hello</a>
     </div>
     <div class="frame leopard">
@@ -159,9 +167,17 @@ footer{padding:36px 0;text-align:center;color:var(--muted);font-size:.9rem}
 <section id="projects">
   <div class="wrap">
     <h2>Projects</h2>
-    <p class="lede">Newest first. Filter by type of work.</p>
+    <p class="lede">Newest first. Use the arrows or swipe horizontally to explore projects; filter by type of work.</p>
     <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
-    <div class="cards" id="cards"></div>
+    <div class="project-carousel">
+      <button class="carousel-arrow previous" id="projects-previous" type="button" aria-label="Show newer projects" aria-controls="cards" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="cards" id="cards" role="region" aria-label="Projects, newest to oldest; scroll horizontally" tabindex="0"></div>
+      <button class="carousel-arrow next" id="projects-next" type="button" aria-label="Show older projects" aria-controls="cards" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
   </div>
 </section>
 
@@ -169,7 +185,7 @@ footer{padding:36px 0;text-align:center;color:var(--muted);font-size:.9rem}
   <div class="wrap">
     <h2>Résumé</h2>
     <div class="resume-box">
-      <iframe class="resume-embed" src="assets/AudreyGlazierResumeNovember2026.pdf" title="Audrey Glazier resume"></iframe>
+      <iframe class="resume-embed" src="assets/Glazier_Audrey_Resume_2026.pdf" title="Audrey Glazier resume"></iframe>
     </div>
   </div>
 </section>
@@ -230,9 +246,24 @@ const PROJECTS = [
 ];
 
 const cards = document.getElementById("cards"), filters = document.getElementById("filters");
+const previousProjectButton = document.getElementById("projects-previous");
+const nextProjectButton = document.getElementById("projects-next");
 const fmt = d => new Date(d + "-02").toLocaleDateString("en-US",{month:"long",year:"numeric"});
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let active = "All";
+
+function updateProjectArrows(){
+  const maxScroll = cards.scrollWidth - cards.clientWidth;
+  previousProjectButton.hidden = cards.scrollLeft <= 1;
+  nextProjectButton.hidden = maxScroll <= cards.scrollLeft + 1;
+}
+
+function scrollProjects(direction){
+  const firstCard = cards.querySelector(".card");
+  if (!firstCard) return;
+  const gap = parseFloat(getComputedStyle(cards).gap) || 0;
+  cards.scrollBy({left:direction * (firstCard.getBoundingClientRect().width + gap),behavior:"smooth"});
+}
 
 function render(){
   const list = PROJECTS.filter(p => active === "All" || p.type === active)
@@ -252,7 +283,13 @@ function render(){
     </article>`).join("");
   filters.innerHTML = ["All", ...new Set(PROJECTS.map(p => p.type))].map(t =>
     `<button type="button" aria-pressed="${t === active}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  cards.scrollLeft = 0;
+  updateProjectArrows();
 }
+previousProjectButton.addEventListener("click", () => scrollProjects(-1));
+nextProjectButton.addEventListener("click", () => scrollProjects(1));
+cards.addEventListener("scroll", updateProjectArrows, {passive:true});
+window.addEventListener("resize", updateProjectArrows);
 filters.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
   active = b.dataset.t; render();
